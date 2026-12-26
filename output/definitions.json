@@ -1,0 +1,342 @@
+[
+  {
+    "metric_name": "active_customers",
+    "calculation": "COUNT(DISTINCT c.customer_unique_id)",
+    "tables": [
+      "orders",
+      "customers"
+    ],
+    "included_records": "Only includes orders with an order_status of 'delivered'.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": true,
+    "summary": "This query calculates the number of unique customers who placed a delivered order in each month based on the order purchase timestamp.",
+    "team": "finance",
+    "file": "finance/active_customers.sql"
+  },
+  {
+    "metric_name": "average_order_value",
+    "calculation": "SUM(i.price) / COUNT(DISTINCT i.order_id)",
+    "tables": [
+      "order_items",
+      "orders"
+    ],
+    "included_records": "Only orders with an order_status of 'delivered' are included.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": true,
+    "summary": "This query calculates the average monetary value of a delivered order per month by dividing the total price of items by the number of unique orders.",
+    "team": "finance",
+    "file": "finance/average_order_value.sql"
+  },
+  {
+    "metric_name": "cancellation_rate",
+    "calculation": "ROUND(100 * AVG(order_status = 'canceled'), 2)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "All records from the orders table are included.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the monthly percentage of orders that were canceled by averaging the boolean condition where order status equals 'canceled' and multiplying by 100.",
+    "team": "finance",
+    "file": "finance/cancellation_rate.sql"
+  },
+  {
+    "metric_name": "revenue",
+    "calculation": "SUM(i.price)",
+    "tables": [
+      "order_items",
+      "orders"
+    ],
+    "included_records": "Only records where the order status is 'delivered' are kept.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the total monthly revenue by summing the item prices for all delivered orders, grouped by the purchase month.",
+    "team": "finance",
+    "file": "finance/revenue.sql"
+  },
+  {
+    "metric_name": "total_orders",
+    "calculation": "COUNT(*)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Includes all orders where the order_status is not 'canceled' and not 'unavailable'.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the total number of non-canceled and non-unavailable orders placed each month based on the purchase timestamp.",
+    "team": "finance",
+    "file": "finance/total_orders.sql"
+  },
+  {
+    "metric_name": "active_customers",
+    "calculation": "COUNT(DISTINCT o.customer_id)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Orders where the order_status is not 'canceled' and not 'unavailable'",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": true,
+    "summary": "This query calculates the number of unique customers who placed valid, non-canceled, and non-unavailable orders each month.",
+    "team": "marketing",
+    "file": "marketing/active_customers.sql"
+  },
+  {
+    "metric_name": "average_order_value",
+    "calculation": "AVG(p.payment_value)",
+    "tables": [
+      "order_payments",
+      "orders"
+    ],
+    "included_records": "Only records where the order_status is 'delivered' are kept.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the average payment value of delivered orders grouped by the purchase month.",
+    "team": "marketing",
+    "file": "marketing/average_order_value.sql"
+  },
+  {
+    "metric_name": "repeat_customer_rate",
+    "calculation": "ROUND(100 * AVG(order_count > 1), 2)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Orders where order_status is not 'canceled' and not 'unavailable'",
+    "date_column": null,
+    "counts_unique": false,
+    "summary": "This query calculates the percentage of customers who have placed more than one valid order, excluding canceled and unavailable orders.",
+    "team": "marketing",
+    "file": "marketing/repeat_customer_rate.sql"
+  },
+  {
+    "metric_name": "revenue",
+    "calculation": "SUM(p.payment_value)",
+    "tables": [
+      "order_payments",
+      "orders"
+    ],
+    "included_records": "all records that can be successfully joined between the order_payments and orders tables",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the total monthly revenue by summing payment values grouped by the purchase month of each order.",
+    "team": "marketing",
+    "file": "marketing/revenue.sql"
+  },
+  {
+    "metric_name": "satisfaction_rate",
+    "calculation": "ROUND(100 * AVG(r.review_score = 5), 2)",
+    "tables": [
+      "order_reviews",
+      "orders"
+    ],
+    "included_records": "All records from the join between order_reviews and orders are included, grouping by order purchase month.",
+    "date_column": "o.order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the monthly percentage of reviews with a score of 5 out of all reviews based on the order purchase date.",
+    "team": "marketing",
+    "file": "marketing/satisfaction_rate.sql"
+  },
+  {
+    "metric_name": "total_orders",
+    "calculation": "COUNT(DISTINCT order_id)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Rows where order_status is not 'canceled' and not 'unavailable'",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": true,
+    "summary": "This query calculates the total number of unique non-canceled and non-unavailable orders placed each month based on the order purchase timestamp.",
+    "team": "marketing",
+    "file": "marketing/total_orders.sql"
+  },
+  {
+    "metric_name": "average_delivery_days",
+    "calculation": "AVG(DATEDIFF(order_delivered_customer_date, order_purchase_timestamp))",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Only orders with an order_status of 'delivered' and a non-null order_delivered_customer_date are included.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the rounded average number of days it takes to deliver an order, grouped by the purchase month, considering only successfully delivered orders.",
+    "team": "operations",
+    "file": "operations/average_delivery_days.sql"
+  },
+  {
+    "metric_name": "cancellation_rate",
+    "calculation": "ROUND(100 * AVG(order_status IN ('canceled', 'unavailable')), 2)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "all records from the orders table are included in the calculation grouped by purchase month",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the monthly percentage of orders that were either canceled or unavailable based on the order purchase timestamp.",
+    "team": "operations",
+    "file": "operations/cancellation_rate.sql"
+  },
+  {
+    "metric_name": "on_time_delivery_rate",
+    "calculation": "ROUND(100 * SUM(DATE(order_delivered_customer_date) <= DATE(order_estimated_delivery_date)) / COUNT(*), 2)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Only records where order_status is 'delivered' and order_delivered_customer_date is not null are kept.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the percentage of delivered orders that arrived on or before their estimated delivery date, grouped by the purchase month.",
+    "team": "operations",
+    "file": "operations/on_time_delivery_rate.sql"
+  },
+  {
+    "metric_name": "revenue",
+    "calculation": "SUM(i.price)",
+    "tables": [
+      "order_items",
+      "orders"
+    ],
+    "included_records": "Only records where the order status is 'delivered' and the delivery date is not null are included.",
+    "date_column": "o.order_delivered_customer_date",
+    "counts_unique": false,
+    "summary": "This query calculates the total monthly revenue by summing the item prices for all successfully delivered orders, grouped by the customer delivery month.",
+    "team": "operations",
+    "file": "operations/revenue.sql"
+  },
+  {
+    "metric_name": "total_orders",
+    "calculation": "COUNT(i.order_id)",
+    "tables": [
+      "order_items",
+      "orders"
+    ],
+    "included_records": "Rows where the order status is neither canceled nor unavailable are included.",
+    "date_column": "o.order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the total number of order items per month by counting order IDs from non-canceled and non-available orders, grouped by the order purchase month.",
+    "team": "operations",
+    "file": "operations/total_orders.sql"
+  },
+  {
+    "metric_name": "active_customers",
+    "calculation": "COUNT(DISTINCT c.customer_unique_id)",
+    "tables": [
+      "orders",
+      "customers"
+    ],
+    "included_records": "Orders where order_status is not 'canceled' and not 'unavailable'",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": true,
+    "summary": "This query calculates the number of unique customers who placed valid, non-canceled, and non-unavailable orders each month based on the order purchase timestamp.",
+    "team": "sales",
+    "file": "sales/active_customers.sql"
+  },
+  {
+    "metric_name": "average_order_value",
+    "calculation": "AVG(i.price)",
+    "tables": [
+      "order_items",
+      "orders"
+    ],
+    "included_records": "Only records where the order status is 'delivered' are kept.",
+    "date_column": "o.order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the average price of items per month for all delivered orders.",
+    "team": "sales",
+    "file": "sales/average_order_value.sql"
+  },
+  {
+    "metric_name": "on_time_delivery_rate",
+    "calculation": "100 * SUM(order_delivered_customer_date <= order_estimated_delivery_date) / COUNT(*)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Only records where order_status is 'delivered' and order_delivered_customer_date is not null are kept.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the monthly percentage of delivered orders that arrived on or before their estimated delivery date, based on the order purchase timestamp.",
+    "team": "sales",
+    "file": "sales/on_time_delivery_rate.sql"
+  },
+  {
+    "metric_name": "repeat_customer_rate",
+    "calculation": "AVG(order_count > 1) multiplied by 100, rounded to 2 decimal places",
+    "tables": [
+      "orders",
+      "customers"
+    ],
+    "included_records": [
+      "orders with order_status not in ('canceled', 'unavailable')"
+    ],
+    "date_column": null,
+    "counts_unique": false,
+    "summary": "This query calculates the percentage of unique customers who have placed more than one non-canceled, non-unavailable order.",
+    "team": "sales",
+    "file": "sales/repeat_customer_rate.sql"
+  },
+  {
+    "metric_name": "revenue",
+    "calculation": "SUM(i.price + i.freight_value)",
+    "tables": [
+      "order_items",
+      "orders"
+    ],
+    "included_records": "All records resulting from the inner join between order_items and orders, as no WHERE clause filters are applied.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the total monthly revenue by summing the combined price and freight value of all ordered items, grouped by the purchase month.",
+    "team": "sales",
+    "file": "sales/revenue.sql"
+  },
+  {
+    "metric_name": "total_orders",
+    "calculation": "COUNT(*)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "All records from the orders table are included without any status filters.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the total number of orders placed each month based on the order purchase timestamp.",
+    "team": "sales",
+    "file": "sales/total_orders.sql"
+  },
+  {
+    "metric_name": "average_delivery_days",
+    "calculation": "ROUND(AVG(DATEDIFF(order_delivered_customer_date, order_approved_at)), 1)",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Only orders with an order_status of 'delivered' and where order_delivered_customer_date is not null are kept.",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the average number of days it takes to deliver an order from the time it was approved, grouped by the purchase month, for all successfully delivered orders.",
+    "team": "support",
+    "file": "support/average_delivery_days.sql"
+  },
+  {
+    "metric_name": "on_time_delivery_rate",
+    "calculation": "100 multiplied by the sum of orders where delivered date is less than or equal to estimated delivery date, divided by the total count of orders, rounded to 2 decimal places",
+    "tables": [
+      "orders"
+    ],
+    "included_records": "Orders where order_status is not 'canceled' and not 'unavailable'",
+    "date_column": "order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the monthly percentage of non-canceled and non-unavailable orders that were delivered on or before their estimated delivery date based on the order purchase month.",
+    "team": "support",
+    "file": "support/on_time_delivery_rate.sql"
+  },
+  {
+    "metric_name": "satisfaction_rate",
+    "calculation": "ROUND(100 * AVG(r.review_score >= 4), 2)",
+    "tables": [
+      "order_reviews",
+      "orders"
+    ],
+    "included_records": "All reviews that are successfully joined with their corresponding orders are kept.",
+    "date_column": "o.order_purchase_timestamp",
+    "counts_unique": false,
+    "summary": "This query calculates the monthly percentage of orders that received a review score of 4 or higher.",
+    "team": "support",
+    "file": "support/satisfaction_rate.sql"
+  }
+]
