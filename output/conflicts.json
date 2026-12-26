@@ -1,0 +1,212 @@
+[
+  {
+    "matches_official": false,
+    "differences": [
+      "The official definition includes all order statuses except canceled and unavailable, whereas the team query restricts orders to only 'delivered' status."
+    ],
+    "explanation": "The team query excludes valid orders that are in statuses other than 'delivered' (such as shipped or processing), resulting in an undercount compared to the official definition.",
+    "file": "finance/active_customers.sql",
+    "metric": "active_customers"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly calculates the average order value by dividing total item price by unique delivered orders, grouped by the purchase month.",
+    "file": "finance/average_order_value.sql",
+    "metric": "average_order_value"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "The numerator only counts orders with status 'canceled' and misses 'unavailable' orders.",
+      "The query uses AVG of a boolean condition which calculates the percentage for 'canceled' alone, rather than the combined total of 'canceled' and 'unavailable'."
+    ],
+    "explanation": "The team query calculates the cancellation rate using only 'canceled' orders, but the official definition requires including both 'canceled' and 'unavailable' orders in the numerator.",
+    "file": "finance/cancellation_rate.sql",
+    "metric": "cancellation_rate"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly calculates the total product price for delivered orders grouped by the purchase month, perfectly matching the official metric definition.",
+    "file": "finance/revenue.sql",
+    "metric": "revenue"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team's query correctly counts unique valid orders from the orders table per month based on the purchase timestamp, excluding canceled and unavailable statuses.",
+    "file": "finance/total_orders.sql",
+    "metric": "total_orders"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "Counts unique customer_id instead of unique customer_unique_id from the customers table"
+    ],
+    "explanation": "The team query does not match the official definition because it counts unique order-specific customer IDs instead of unique people using customer_unique_id.",
+    "file": "marketing/active_customers.sql",
+    "metric": "active_customers"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "The official rule specifies calculating revenue from order_items price, but the team query uses payment_value from order_payments.",
+      "The official rule requires joining order_items to orders, but the team query joins order_payments to orders.",
+      "The team query calculates the average using payment values directly instead of dividing total revenue by the count of unique order IDs."
+    ],
+    "explanation": "The team query uses payment data and payment values instead of item prices and unique order counts to calculate the average order value.",
+    "file": "marketing/average_order_value.sql",
+    "metric": "average_order_value"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "The query counts unique `customer_id` instead of the required `customer_unique_id`."
+    ],
+    "explanation": "The team's query does not match the official definition because it uses `customer_id` instead of `customer_unique_id`, which can lead to incorrect repeat customer counts since `customer_id` changes with every order.",
+    "file": "marketing/repeat_customer_rate.sql",
+    "metric": "repeat_customer_rate"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "Used payment_value from order_payments instead of price from order_items",
+      "Did not filter for delivered orders",
+      "Did not join the order_items table"
+    ],
+    "explanation": "The team query calculates revenue using total payment values instead of product prices from delivered order items, and it is missing the required order status filter.",
+    "file": "marketing/revenue.sql",
+    "metric": "revenue"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "Satisfied means: the team query counts only scores of 5 instead of 4 or 5."
+    ],
+    "explanation": "The team's query does not match the official definition because it calculates the percentage of reviews with a score of exactly 5, whereas the official definition includes scores of both 4 and 5.",
+    "file": "marketing/satisfaction_rate.sql",
+    "metric": "satisfaction_rate"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly counts unique valid orders from the orders table per month, excluding canceled and unavailable statuses.",
+    "file": "marketing/total_orders.sql",
+    "metric": "total_orders"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly calculates the average delivery days from purchase to delivery for delivered orders, groups them by the purchase month, and matches the official definition entirely.",
+    "file": "operations/average_delivery_days.sql",
+    "metric": "average_delivery_days"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly calculates the percentage of canceled and unavailable orders out of all orders per month based on the purchase timestamp.",
+    "file": "operations/cancellation_rate.sql",
+    "metric": "cancellation_rate"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team's query correctly calculates the percentage of delivered orders arriving on or before the estimated date, filters for delivered orders with a delivery date, ignores timestamps for day-level comparison, and groups by the order purchase month.",
+    "file": "operations/on_time_delivery_rate.sql",
+    "metric": "on_time_delivery_rate"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "Month based on order_delivered_customer_date instead of order_purchase_timestamp"
+    ],
+    "explanation": "The team's query groups the revenue by the delivery month instead of the purchase month required by the official definition.",
+    "file": "operations/revenue.sql",
+    "metric": "revenue"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "The team query uses the order_items table instead of just the orders table.",
+      "The team query counts order items using COUNT(i.order_id) instead of counting unique orders once per order_id."
+    ],
+    "explanation": "The team's query counts order items rather than orders, which will incorrectly inflate the total for orders that contain multiple items.",
+    "file": "operations/total_orders.sql",
+    "metric": "total_orders"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly counts unique customers based on order purchase month, excluding canceled and unavailable orders, which perfectly matches the official definition.",
+    "file": "sales/active_customers.sql",
+    "metric": "active_customers"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "The query calculates the average of individual item prices instead of dividing total revenue by unique orders."
+    ],
+    "explanation": "The team query fails to match the official definition because it calculates the average item price rather than the average order value (total revenue divided by unique orders).",
+    "file": "sales/average_order_value.sql",
+    "metric": "average_order_value"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly calculates the percentage of delivered orders that arrived on or before the estimated date, filtered and grouped according to the official definition.",
+    "file": "sales/on_time_delivery_rate.sql",
+    "metric": "on_time_delivery_rate"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly calculates the percentage of unique customers with more than one valid order across all time, matching the official definition.",
+    "file": "sales/repeat_customer_rate.sql",
+    "metric": "repeat_customer_rate"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "The team query adds freight_value to the price, whereas the official definition only counts the product price."
+    ],
+    "explanation": "The team query does not match the official definition because it incorrectly includes shipping costs (freight value) in the revenue calculation instead of just the product price.",
+    "file": "sales/revenue.sql",
+    "metric": "revenue"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "Does not exclude canceled and unavailable orders."
+    ],
+    "explanation": "The team query counts all orders regardless of status, whereas the official definition requires excluding canceled and unavailable orders.",
+    "file": "sales/total_orders.sql",
+    "metric": "total_orders"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "Start counting from: the team query calculates the date difference from the order approval date instead of the purchase timestamp."
+    ],
+    "explanation": "The team query does not match the official definition because it calculates the delivery time starting from the approval date rather than the purchase date.",
+    "file": "support/average_delivery_days.sql",
+    "metric": "average_delivery_days"
+  },
+  {
+    "matches_official": false,
+    "differences": [
+      "The team query includes all orders except canceled and unavailable ones, whereas the official definition requires only orders with the status 'delivered'.",
+      "The team query divides by all included orders rather than strictly delivered orders with a delivery date."
+    ],
+    "explanation": "The team's query does not match the official definition because it includes non-delivered orders in the denominator instead of restricting the calculation solely to delivered orders.",
+    "file": "support/on_time_delivery_rate.sql",
+    "metric": "on_time_delivery_rate"
+  },
+  {
+    "matches_official": true,
+    "differences": [],
+    "explanation": "The team query correctly calculates the percentage of reviews with a score of 4 or 5 by averaging a boolean condition, grouped by the order purchase month, which matches the official definition.",
+    "file": "support/satisfaction_rate.sql",
+    "metric": "satisfaction_rate"
+  }
+]
