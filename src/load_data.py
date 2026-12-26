@@ -17,7 +17,15 @@ for csv_file in sorted(data_folder.glob("*.csv")):
     table_name = csv_file.stem.replace("olist_", "").replace("_dataset", "")
 
     df = pd.read_csv(csv_file)
+
+    # Turn date columns from text into real dates
+    for column in df.columns:
+        if "date" in column or "timestamp" in column or column.endswith("_at"):
+            df[column] = pd.to_datetime(df[column])
+
     df.to_sql(table_name, engine, if_exists="replace", index=False, chunksize=10000)
+
+    
     print(f"Loaded {table_name}: {len(df):,} rows")
 
 print("Done! All tables are in olist_store.")
