@@ -1,0 +1,11 @@
+-- metric: on_time_delivery_rate
+-- team: support
+-- description: Percent of orders delivered on time, per month
+SELECT
+    DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS month,
+    ROUND(100 * COALESCE(SUM(DATE(order_delivered_customer_date) <= DATE(order_estimated_delivery_date)), 0)
+          / COUNT(*), 2) AS on_time_delivery_rate
+FROM orders
+WHERE order_status NOT IN ('canceled', 'unavailable')
+GROUP BY month
+ORDER BY month;
