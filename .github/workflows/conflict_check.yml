@@ -1,0 +1,22 @@
+name: Conflict check
+
+on:
+  pull_request:
+    paths: ["queries/**", "wiki/**"]   # run when someone changes SQL or the wiki
+  workflow_dispatch:                   # adds a "Run workflow" button
+
+jobs:
+  check:
+    runs-on: ubuntu-latest             # borrow one of GitHub's computers
+    steps:
+      - uses: actions/checkout@v4      # get your code
+      - uses: actions/setup-python@v5  # install Python
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Find conflicts
+        run: python src/check_conflicts.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # use the secret key
+      - name: Score against the answer sheet
+        run: python src/score.py
