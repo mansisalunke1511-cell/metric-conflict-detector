@@ -54,7 +54,7 @@ for sql_file in sorted((project / "queries").glob("*/*.sql")):
     else:
         print(f"CONFLICT  {result['file']}: {result['explanation']}")
 
-    time.sleep(5)  # stay under the free-tier limit
+    time.sleep(13)  # stay under the free-tier limit
 
 (project / "output" / "conflicts.json").write_text(json.dumps(results, indent=2))
 conflicts = sum(1 for r in results if not r["matches_official"])
