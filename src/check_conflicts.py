@@ -4,10 +4,13 @@ import time
 from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
+from google.genai import errors
 
 project = Path(__file__).parent.parent
 load_dotenv(project / ".env")
 client = genai.Client()
+
+MODEL = "gemini-3.5-flash-lite"
 
 PROMPT = """You are a data quality reviewer.
 Compare this team's SQL query with the official metric definition.
@@ -29,13 +32,19 @@ TEAM QUERY:
 
 
 def check_query(sql, wiki):
-    """Ask the AI whether one query matches the official definition."""
-    response = client.models.generate_content(
-        model="gemini-3.5-flash",
-        contents=PROMPT.format(wiki=wiki, sql=sql),
-        config={"response_mime_type": "application/json"},
-    )
-    return json.loads(response.text)
+    """Ask the AI whether one query matches the official definition. Retries if the AI is busy."""
+    for attempt in range(5):
+        try:
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=PROMPT.format(wiki=wiki, sql=sql),
+                config={"response_mime_type": "application/json"},
+            )
+            return json.loads(response.text)
+        except errors.APIError as error:
+            print(f"   AI busy or limited ({error.code}), retrying in 30 seconds...")
+            time.sleep(30)
+    raise RuntimeError("The AI is still unavailable after 5 tries. Please try again later.")
 
 
 results = []
@@ -54,7 +63,7 @@ for sql_file in sorted((project / "queries").glob("*/*.sql")):
     else:
         print(f"CONFLICT  {result['file']}: {result['explanation']}")
 
-    time.sleep(13)  # stay under the free-tier limit
+    time.sleep(5)  # stay under the free-tier limit
 
 (project / "output" / "conflicts.json").write_text(json.dumps(results, indent=2))
 conflicts = sum(1 for r in results if not r["matches_official"])
