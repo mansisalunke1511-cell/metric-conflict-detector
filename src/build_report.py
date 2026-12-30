@@ -41,7 +41,7 @@ def pretty(metric):
 
 conflicts = json.loads((project / "output" / "conflicts.json").read_text())
 gaps = json.loads((project / "output" / "gaps.json").read_text())
-
+reviews = {r["file"]: r for r in json.loads((project / "output" / "reviews.json").read_text())}
 # Official query for each metric = one the tool said matches the wiki
 official = {}
 for r in conflicts:
@@ -76,7 +76,8 @@ for i, g in enumerate(sorted(gaps, key=lambda g: abs(g["gap_pct"]), reverse=True
     lines += [
         f"### {i}. {pretty(g['metric'])}: {team} team ({g['gap_pct']:+.1f}%, {severity(g['gap_pct'])})",
         f"- {team} says: {g['team_value']:,.2f} / Official: {g['official_value']:,.2f}",
-        f"- **Why:** {g['explanation']}",
+                f"- **Why:** {reviews[g['file']]['final_explanation'] if g['file'] in reviews else g['explanation']}",
+        f"- **Review:** {'Needs human review' if reviews.get(g['file'], {}).get('needs_human') else 'Approved by AI reviewer'}",
         "",
     ]
 
@@ -102,7 +103,7 @@ lines += ["", "## Data quality", "",
 for c in quality["checks"]:
     if c["status"] != "PASS":
         lines.append(f"| {c['status']} | {c['table']} | {c['check']} | {c['problems']:,} ({c['pct']}%) |")
-        
+
 report_file = project / "output" / f"report_{REPORT_MONTH}.md"
 report_file.write_text("\n".join(lines), encoding="utf-8")
 print(f"Report saved to {report_file}")

@@ -36,12 +36,17 @@ jobs:
           mkdir -p data
           unzip -o ci_data/olist_core.zip -d data
           python src/load_data.py
+
       - name: Check data quality
         run: python src/data_quality.py
 
-
       - name: Measure gaps
         run: python src/measure_gaps.py
+
+      - name: Review conflict explanations
+        run: python src/review_conflicts.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Build the report
         run: python src/build_report.py

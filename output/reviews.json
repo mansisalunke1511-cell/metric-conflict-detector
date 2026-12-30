@@ -1,0 +1,114 @@
+[
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query excludes valid orders that are in statuses other than 'delivered' (such as shipped or processing), resulting in an undercount compared to the official definition.",
+    "confidence": "high",
+    "file": "finance/active_customers.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query calculates the cancellation rate using only 'canceled' orders, but the official definition requires including both 'canceled' and 'unavailable' orders in the numerator.",
+    "confidence": "high",
+    "file": "finance/cancellation_rate.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query does not match the official definition because it counts unique order-specific customer IDs instead of unique people using customer_unique_id.",
+    "confidence": "high",
+    "file": "marketing/active_customers.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query uses payment data and payment values instead of item prices and unique order counts to calculate the average order value, which incorrectly raises the measured average.",
+    "confidence": "high",
+    "file": "marketing/average_order_value.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team's query does not match the official definition because it uses `customer_id` instead of `customer_unique_id`, which can lead to incorrect repeat customer counts since `customer_id` changes with every order.",
+    "confidence": "high",
+    "file": "marketing/repeat_customer_rate.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query calculates revenue using total payment values instead of product prices from delivered order items, and it is missing the required order status filter.",
+    "confidence": "high",
+    "file": "marketing/revenue.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team's query does not match the official definition because it calculates the percentage of reviews with a score of exactly 5, whereas the official definition includes scores of both 4 and 5.",
+    "confidence": "high",
+    "file": "marketing/satisfaction_rate.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team's query groups the revenue by the delivery month instead of the purchase month required by the official definition.",
+    "confidence": "high",
+    "file": "operations/revenue.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team's query counts order items rather than orders, which will incorrectly inflate the total for orders that contain multiple items.",
+    "confidence": "high",
+    "file": "operations/total_orders.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query fails to match the official definition because it calculates the average item price rather than the average order value (total revenue divided by unique orders).",
+    "confidence": "high",
+    "file": "sales/average_order_value.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query does not match the official definition because it incorrectly includes shipping costs (freight value) in the revenue calculation instead of just the product price.",
+    "confidence": "high",
+    "file": "sales/revenue.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query counts all orders regardless of status, whereas the official definition requires excluding canceled and unavailable orders.",
+    "confidence": "high",
+    "file": "sales/total_orders.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team query does not match the official definition because it calculates the delivery time starting from the approval date rather than the purchase date.",
+    "confidence": "high",
+    "file": "support/average_delivery_days.sql",
+    "needs_human": false
+  },
+  {
+    "approved": true,
+    "issues": [],
+    "final_explanation": "The team's query does not match the official definition because it includes non-delivered orders in the denominator instead of restricting the calculation solely to delivered orders.",
+    "confidence": "high",
+    "file": "support/on_time_delivery_rate.sql",
+    "needs_human": false
+  }
+]
