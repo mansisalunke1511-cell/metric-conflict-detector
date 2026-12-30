@@ -90,6 +90,19 @@ lines += ["## Open conflicts by team", "", "| Team | Conflicts |", "|---|---|"]
 for team, n in sorted(counts.items(), key=lambda x: -x[1]):
     lines.append(f"| {team} | {n} |")
 
+
+
+# Data quality section
+quality = json.loads((project / "output" / "data_quality.json").read_text())
+s = quality["summary"]
+lines += ["", "## Data quality", "",
+          f"{s['PASS']} checks passed, {s['WARN']} warnings, {s['FAIL']} failures. "
+          f"Latest order in the data: {quality['latest_order']}.", "",
+          "| Status | Table | Check | Problem rows |", "|---|---|---|---|"]
+for c in quality["checks"]:
+    if c["status"] != "PASS":
+        lines.append(f"| {c['status']} | {c['table']} | {c['check']} | {c['problems']:,} ({c['pct']}%) |")
+        
 report_file = project / "output" / f"report_{REPORT_MONTH}.md"
 report_file.write_text("\n".join(lines), encoding="utf-8")
 print(f"Report saved to {report_file}")

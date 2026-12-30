@@ -1,0 +1,98 @@
+{
+  "latest_order": "2018-10-17 17:30:18",
+  "summary": {
+    "PASS": 7,
+    "WARN": 4,
+    "FAIL": 0
+  },
+  "checks": [
+    {
+      "table": "orders",
+      "check": "Missing purchase date",
+      "problems": 0,
+      "total_rows": 99441,
+      "pct": 0.0,
+      "status": "PASS"
+    },
+    {
+      "table": "orders",
+      "check": "Delivered but no delivery date",
+      "problems": 8,
+      "total_rows": 99441,
+      "pct": 0.01,
+      "status": "WARN"
+    },
+    {
+      "table": "orders",
+      "check": "Delivered before it was bought",
+      "problems": 0,
+      "total_rows": 99441,
+      "pct": 0.0,
+      "status": "PASS"
+    },
+    {
+      "table": "orders",
+      "check": "Duplicate order IDs",
+      "problems": 0,
+      "total_rows": 99441,
+      "pct": 0.0,
+      "status": "PASS"
+    },
+    {
+      "table": "orders",
+      "check": "Orders with no items",
+      "problems": 775,
+      "total_rows": 99441,
+      "pct": 0.78,
+      "status": "WARN"
+    },
+    {
+      "table": "order_items",
+      "check": "Zero or negative price",
+      "problems": 0,
+      "total_rows": 112650,
+      "pct": 0.0,
+      "status": "PASS"
+    },
+    {
+      "table": "order_items",
+      "check": "Duplicate item rows",
+      "problems": 0,
+      "total_rows": 112650,
+      "pct": 0.0,
+      "status": "PASS"
+    },
+    {
+      "table": "order_payments",
+      "check": "Zero or negative payment",
+      "problems": 9,
+      "total_rows": 103886,
+      "pct": 0.01,
+      "status": "WARN"
+    },
+    {
+      "table": "order_reviews",
+      "check": "Score outside 1 to 5",
+      "problems": 0,
+      "total_rows": 99224,
+      "pct": 0.0,
+      "status": "PASS"
+    },
+    {
+      "table": "order_reviews",
+      "check": "Duplicate review IDs",
+      "problems": 814,
+      "total_rows": 99224,
+      "pct": 0.82,
+      "status": "WARN"
+    },
+    {
+      "table": "customers",
+      "check": "Missing person ID",
+      "problems": 0,
+      "total_rows": 99441,
+      "pct": 0.0,
+      "status": "PASS"
+    }
+  ]
+}

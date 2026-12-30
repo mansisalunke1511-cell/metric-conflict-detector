@@ -36,6 +36,9 @@ jobs:
           mkdir -p data
           unzip -o ci_data/olist_core.zip -d data
           python src/load_data.py
+      - name: Check data quality
+        run: python src/data_quality.py
+
 
       - name: Measure gaps
         run: python src/measure_gaps.py
