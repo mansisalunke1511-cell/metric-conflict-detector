@@ -21,3 +21,5 @@ In most companies, teams like Sales, Finance and Marketing each write their own 
 
 ## Tech
 Python · pandas · MySQL · Google Gemini API · GitHub Actions
+
+Data: Olist Brazilian E-Commerce Public Dataset (Kaggle), CC BY-NC-SA 4.0.

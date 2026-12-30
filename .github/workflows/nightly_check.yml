@@ -1,0 +1,55 @@
+name: Nightly metrics check
+
+on:
+  schedule:
+    - cron: "0 7 * * *"      # every day at 2 a.m. Boston time
+    - cron: "0 11 1 * *"     # 1st of every month at 6 a.m. Boston time (monthly report)
+  workflow_dispatch:         # adds a "Run workflow" button
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:                 # a fresh MySQL database, just for this run
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: olistpass
+          MYSQL_DATABASE: olist_store
+        ports:
+          - 3308:3306        # same port as on your laptop, so no code changes
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -polistpass"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Load the store data
+        run: |
+          mkdir -p data
+          unzip -o ci_data/olist_core.zip -d data
+          python src/load_data.py
+
+      - name: Measure gaps
+        run: python src/measure_gaps.py
+
+      - name: Build the report
+        run: python src/build_report.py
+
+      - name: Send Slack alert
+        run: python src/send_alert.py
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Save the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: metrics-report
+          path: output/
