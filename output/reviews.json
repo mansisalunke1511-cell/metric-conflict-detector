@@ -34,7 +34,7 @@
   {
     "approved": true,
     "issues": [],
-    "final_explanation": "The team's query does not match the official definition because it uses `customer_id` instead of `customer_unique_id`, which can lead to incorrect repeat customer counts since `customer_id` changes with every order.",
+    "final_explanation": "The team's query does not match the official definition because it uses `customer_id` instead of `customer_unique_id`, which changes with every order and results in a repeat customer rate of 0.0 instead of the official value of 3.04.",
     "confidence": "high",
     "file": "marketing/repeat_customer_rate.sql",
     "needs_human": false
@@ -66,7 +66,7 @@
   {
     "approved": true,
     "issues": [],
-    "final_explanation": "The team's query counts order items rather than orders, which incorrectly inflates the total for orders containing multiple items.",
+    "final_explanation": "The team's query counts order items rather than orders, which will incorrectly inflate the total for orders that contain multiple items.",
     "confidence": "high",
     "file": "operations/total_orders.sql",
     "needs_human": false
