@@ -26,7 +26,7 @@
   {
     "approved": true,
     "issues": [],
-    "final_explanation": "The team query uses payment data and payment values instead of item prices and unique order counts to calculate the average order value.",
+    "final_explanation": "The team query uses payment data and payment values instead of item prices and unique order counts to calculate the average order value, which correctly explains the higher measured number.",
     "confidence": "high",
     "file": "marketing/average_order_value.sql",
     "needs_human": false
@@ -34,7 +34,7 @@
   {
     "approved": true,
     "issues": [],
-    "final_explanation": "The team's query does not match the official definition because it uses `customer_id` instead of `customer_unique_id`, which changes with every order and results in a repeat customer rate of 0.0 instead of the official value of 3.04.",
+    "final_explanation": "The team's query does not match the official definition because it uses `customer_id` instead of `customer_unique_id`, which can lead to incorrect repeat customer counts since `customer_id` changes with every order.",
     "confidence": "high",
     "file": "marketing/repeat_customer_rate.sql",
     "needs_human": false
