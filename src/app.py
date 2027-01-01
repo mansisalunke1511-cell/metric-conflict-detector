@@ -16,6 +16,8 @@ load_dotenv(project / ".env")
 
 st.set_page_config(page_title="Metric Conflict Detector", page_icon="📊", layout="wide")
 
+MODEL = "gemini-3.5-flash-lite"
+
 CHECK_PROMPT = """You are a data quality reviewer.
 Compare this SQL query with the official metric definition.
 Check each rule: what is added or counted, which table, which records are included or excluded,
@@ -52,7 +54,7 @@ def check_query(sql, wiki):
     for attempt in range(3):
         try:
             response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model=MODEL,
                 contents=CHECK_PROMPT.format(wiki=wiki, sql=sql),
                 config={"response_mime_type": "application/json"},
             )
@@ -71,6 +73,41 @@ def alert_message(gaps):
     for _, g in high.iterrows():
         lines.append(f"• *{g['metric_name']}* ({g['team']} team): {g['gap_pct']:+.1f}% vs official")
     return "\n".join(lines)
+
+
+def build_context():
+    """Everything the bot is allowed to know: the latest report and the wiki."""
+    reports = sorted(output.glob("report_*.md"))
+    report = reports[-1].read_text(encoding="utf-8") if reports else "No report yet."
+    wiki = "\n\n".join(p.read_text() for p in sorted((project / "wiki").glob("*.md")))
+    return f"""You are the assistant for the Metric Conflict Detector dashboard.
+Answer ONLY using the information below. If the answer is not in it, say you don't know.
+Keep answers short and clear. Mention the team, the metric and the numbers when relevant.
+
+MONTHLY REPORT:
+{report}
+
+OFFICIAL METRIC DEFINITIONS:
+{wiki}
+"""
+
+
+def ask_bot(messages):
+    """Send the whole conversation to the AI and return its answer (with retries)."""
+    client = genai.Client()
+    contents = [{"role": "user" if m["role"] == "user" else "model",
+                 "parts": [{"text": m["content"]}]} for m in messages]
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=contents,
+                config={"system_instruction": build_context()},
+            )
+            return response.text
+        except errors.APIError:
+            time.sleep(10)
+    return "Sorry, the AI is busy right now. Please try again in a minute."
 
 
 # ---------- Load the results ----------
@@ -102,12 +139,12 @@ false_alarms = sum(1 for f, is_conflict in expected.items() if not is_conflict a
 # ---------- Page ----------
 st.title("📊 Metric Conflict Detector")
 st.caption("Finds when teams calculate the same metric differently, explains why, and measures the gap.")
-
 last_run_file = output / "last_run.txt"
 last_run = last_run_file.read_text().strip() if last_run_file.exists() else "not yet run by the automation"
 st.caption(f"🕒 Results last updated: {last_run}")
-tab_overview, tab_check, tab_conflicts, tab_gaps, tab_quality, tab_report = st.tabs(
-    ["Overview", "🔍 Check a query", "Conflicts", "Gaps", "Data quality", "Report"])
+
+tab_overview, tab_chat, tab_check, tab_conflicts, tab_gaps, tab_quality, tab_report = st.tabs(
+    ["Overview", "💬 Ask the bot", "🔍 Check a query", "Conflicts", "Gaps", "Data quality", "Report"])
 
 with tab_overview:
     c1, c2, c3, c4 = st.columns(4)
@@ -130,9 +167,36 @@ with tab_overview:
             st.code(alert_message(gaps))
         else:
             response = requests.post(webhook, json={"text": alert_message(gaps)}, timeout=10)
-            st.success("Alert sent to Slack!") if response.ok else st.error(f"Slack error: {response.status_code}")
+            if response.ok:
+                st.success("Alert sent to Slack!")
+            else:
+                st.error(f"Slack error: {response.status_code}")
     if b2.button("🔄 Reload results"):
         st.cache_data.clear()
+        st.rerun()
+
+with tab_chat:
+    st.write("Ask anything about the conflicts, the metrics or the data quality.")
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    for m in st.session_state.messages:
+        with st.chat_message(m["role"]):
+            st.markdown(m["content"])
+
+    question = st.chat_input("e.g. Which team has the biggest revenue conflict?")
+    if question:
+        st.session_state.messages.append({"role": "user", "content": question})
+        with st.chat_message("user"):
+            st.markdown(question)
+        with st.chat_message("assistant"):
+            with st.spinner("Thinking..."):
+                answer = ask_bot(st.session_state.messages)
+            st.markdown(answer)
+        st.session_state.messages.append({"role": "assistant", "content": answer})
+
+    if st.session_state.messages and st.button("🗑️ Clear chat"):
+        st.session_state.messages = []
         st.rerun()
 
 with tab_check:
