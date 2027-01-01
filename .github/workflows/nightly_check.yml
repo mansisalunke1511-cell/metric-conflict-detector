@@ -10,7 +10,8 @@ jobs:
   nightly:
     runs-on: ubuntu-latest
     permissions:
-      contents: write        # allows this job to save results back into the repo
+      contents: write        # save results back into the repo
+      issues: write          # open alert issues
 
     services:
       mysql:                 # a fresh MySQL database, just for this run
@@ -53,10 +54,19 @@ jobs:
       - name: Build the report
         run: python src/build_report.py
 
-      - name: Send Slack alert
+      - name: Send alerts
         run: python src/send_alert.py
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+
+      - name: Open a GitHub issue for serious conflicts
+        if: hashFiles('output/alert.md') != ''
+        run: gh issue create --title "Metric alert $(date -u +%Y-%m-%d)" --body-file output/alert.md
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Save the report
         uses: actions/upload-artifact@v4
