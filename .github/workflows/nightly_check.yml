@@ -9,6 +9,8 @@ on:
 jobs:
   nightly:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write        # allows this job to save results back into the repo
 
     services:
       mysql:                 # a fresh MySQL database, just for this run
@@ -17,7 +19,7 @@ jobs:
           MYSQL_ROOT_PASSWORD: olistpass
           MYSQL_DATABASE: olist_store
         ports:
-          - 3308:3306        # same port as on your laptop, so no code changes
+          - 3308:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -polistpass"
           --health-interval=10s
@@ -61,3 +63,12 @@ jobs:
         with:
           name: metrics-report
           path: output/
+
+      - name: Save results back to the repo
+        run: |
+          date -u +"%Y-%m-%d %H:%M UTC" > output/last_run.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/
+          git diff --cached --quiet || git commit -m "Nightly results $(date -u +%Y-%m-%d)"
+          git push
