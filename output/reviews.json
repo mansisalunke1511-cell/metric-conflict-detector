@@ -26,7 +26,7 @@
   {
     "approved": true,
     "issues": [],
-    "final_explanation": "The team query uses payment data and payment values instead of item prices and unique order counts to calculate the average order value, which correctly explains the higher measured number.",
+    "final_explanation": "The team query uses payment data and payment values instead of item prices and unique order counts to calculate the average order value.",
     "confidence": "high",
     "file": "marketing/average_order_value.sql",
     "needs_human": false
@@ -66,7 +66,7 @@
   {
     "approved": true,
     "issues": [],
-    "final_explanation": "The team's query counts order items rather than orders, which will incorrectly inflate the total for orders that contain multiple items.",
+    "final_explanation": "The team's query counts order items rather than orders, which incorrectly inflates the total for orders containing multiple items.",
     "confidence": "high",
     "file": "operations/total_orders.sql",
     "needs_human": false
@@ -74,7 +74,7 @@
   {
     "approved": true,
     "issues": [],
-    "final_explanation": "The team query fails to match the official definition because it calculates the average item price rather than the average order value (total revenue divided by unique orders).",
+    "final_explanation": "The team query fails to match the official definition because it calculates the average item price using AVG(i.price) rather than the total revenue divided by the number of unique orders.",
     "confidence": "high",
     "file": "sales/average_order_value.sql",
     "needs_human": false
